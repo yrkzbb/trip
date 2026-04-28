@@ -1,0 +1,155 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[UTF8,fontset=none]{ctex}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{array}
+
+\setCJKmainfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKsansfont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+\setCJKmonofont[Path=/System/Library/Fonts/]{STHeiti Medium.ttc}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{headline}{}
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+
+\definecolor{Ink}{HTML}{152321}
+\definecolor{Forest}{HTML}{12312F}
+\definecolor{Teal}{HTML}{0F766E}
+\definecolor{Paper}{HTML}{FFFCF4}
+\definecolor{Grid}{HTML}{D8D2C2}
+\definecolor{Coral}{HTML}{D65F4B}
+\definecolor{Gold}{HTML}{F2C14E}
+\definecolor{Muted}{HTML}{53615F}
+
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
+\setbeamerfont{title}{series=\bfseries,size=\Large}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+
+\newcommand{\skilltag}[1]{%
+  \tikz[baseline=(x.base)]\node[
+    fill=Teal!10,
+    draw=Teal!25,
+    text=Teal,
+    inner xsep=5pt,
+    inner ysep=2pt,
+    font=\scriptsize\bfseries
+  ] (x) {#1};%
+}
+
+\begin{document}
+
+\begin{frame}[plain,shrink=12]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Paper] (current page.south west) rectangle (current page.north east);
+  \foreach \x in {0,0.7,...,16.8} {
+    \draw[Grid!38,line width=0.25pt] ([xshift=\x cm]current page.south west) -- ([xshift=\x cm]current page.north west);
+  }
+  \foreach \y in {0,0.7,...,9.8} {
+    \draw[Grid!38,line width=0.25pt] ([yshift=\y cm]current page.south west) -- ([yshift=\y cm]current page.south east);
+  }
+  \fill[Forest] (current page.north west) rectangle ([yshift=-0.72cm]current page.north east);
+  \node[anchor=west,fill=Gold,text=Forest,font=\scriptsize\bfseries,minimum width=0.42cm,minimum height=0.42cm]
+    at ([xshift=0.72cm,yshift=-0.36cm]current page.north west) {HA};
+  \node[anchor=west,text=Gold!85,font=\small\bfseries]
+    at ([xshift=1.24cm,yshift=-0.36cm]current page.north west) {HelloAgents Trip Studio};
+\end{tikzpicture}
+
+\vspace*{0.12cm}
+\small
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.46\textwidth}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.2cm,rounded=false]{normal text}
+      {\color{Coral}\scriptsize\bfseries PROJECT EXPERIENCE}\par
+      \vspace{0.04cm}
+      {\large\bfseries 基于多智能体协作与工具调用的旅行规划 Agent 系统}\par
+      \vspace{0.02cm}
+      {\footnotesize Multi-Agent System \hfill 2026.03--2026.04}
+
+      \vspace{0.1cm}
+      \footnotesize
+      \begin{itemize}
+        \setlength\itemsep{0.05cm}
+        \item 面向开放旅行规划场景，将用户需求结构化为\textbf{景点检索、天气查询、酒店推荐、预算估计与路线生成}等子任务。
+        \item 基于 HelloAgents 构建功能分化的 Agent 模块，并通过 MCP 接入高德地图工具，实现外部工具调用与结果整合。
+        \item 设计 Vue 前端路线工作台，支持行程生成、地图展示、预算概览、每日路线浏览、编辑与导出。
+      \end{itemize}
+
+      \vspace{0.06cm}
+      \skilltag{HelloAgents}\hspace{0.08cm}
+      \skilltag{MCP}\hspace{0.08cm}
+      \skilltag{Amap Tools}\hspace{0.08cm}
+      \skilltag{Vue + Vite}
+    \end{beamercolorbox}
+
+    \vspace{0.1cm}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.12cm]{normal text}
+      {\color{Coral}\scriptsize\bfseries SYSTEM DESIGN}\par
+      \vspace{0.04cm}
+      \begin{tikzpicture}[
+        box/.style={draw=Grid,fill=white,minimum height=0.42cm,text width=1.24cm,align=center,font=\tiny\bfseries},
+        wide/.style={draw=Grid,fill=Teal!8,minimum height=0.42cm,text width=4.3cm,align=center,font=\tiny\bfseries},
+        arr/.style={->,draw=Muted,line width=0.45pt}
+      ]
+        \node[wide] (request) at (0,0) {用户旅行需求};
+        \node[box] (poi) at (-1.8,-0.68) {景点搜索};
+        \node[box] (weather) at (-0.6,-0.68) {天气查询};
+        \node[box] (hotel) at (0.6,-0.68) {酒店推荐};
+        \node[box] (route) at (1.8,-0.68) {行程规划};
+        \node[wide,fill=Gold!24] (mcp) at (0,-1.34) {MCP + 高德地图工具};
+        \node[wide,fill=Forest,text=white] (output) at (0,-1.96) {结构化行程输出};
+        \draw[arr] (request) -- (poi);
+        \draw[arr] (request) -- (weather);
+        \draw[arr] (request) -- (hotel);
+        \draw[arr] (request) -- (route);
+        \draw[arr] (poi) -- (mcp);
+        \draw[arr] (weather) -- (mcp);
+        \draw[arr] (hotel) -- (mcp);
+        \draw[arr] (route) -- (mcp);
+        \draw[arr] (mcp) -- (output);
+      \end{tikzpicture}\par
+      \vspace{0.04cm}
+      {\scriptsize\color{Muted}日志显示：多 Agent 初始化成功，Amap 工具展开为 16 个独立工具。}
+    \end{beamercolorbox}
+  \end{column}
+
+  \begin{column}{0.54\textwidth}
+    \begin{tikzpicture}
+      \node[anchor=north west,inner sep=0pt,draw=Grid,line width=0.35pt] (home)
+        at (0,0) {\includegraphics[width=3.85cm,height=1.62cm]{assets/frontend_home.png}};
+      \node[anchor=north west,inner sep=0pt,draw=Grid,line width=0.35pt] (result)
+        at (4.02,0) {\includegraphics[width=3.85cm,height=1.62cm]{assets/result_board.png}};
+      \node[anchor=north west,fill=Forest,text=white,minimum width=7.87cm,minimum height=0.52cm,font=\scriptsize\bfseries]
+        at (0,-1.82) {前端工作台：需求输入 $\rightarrow$ 多 Agent 协作 $\rightarrow$ 地图与路线看板};
+    \end{tikzpicture}
+
+    \vspace{0.08cm}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.15cm]{normal text}
+      \scriptsize
+      \begin{tabular}{>{\bfseries}p{1.25cm}p{6.35cm}}
+        \toprule
+        架构 & 景点搜索 Agent、天气查询 Agent、酒店推荐 Agent、行程规划 Agent 协同执行 \\
+        工具 & 通过 MCP 调用高德地图相关工具，完成 POI、天气和地理信息获取 \\
+        输出 & 生成城市多日行程、预算、地图路线、住宿餐饮建议和天气参考 \\
+        \bottomrule
+      \end{tabular}
+    \end{beamercolorbox}
+
+    \vspace{0.08cm}
+    \begin{beamercolorbox}[wd=\linewidth,sep=0.14cm]{normal text}
+      {\scriptsize\color{Coral}\bfseries IMPLEMENTATION NOTES}\par
+      \vspace{0.04cm}
+      {\scriptsize
+      \textbf{前端：}Vue + Vite 构建任务输入与结果看板；
+      \textbf{后端：}Agent 编排旅行规划流程；
+      \textbf{工具：}MCP 接入高德地图 POI、天气与地理信息能力。}
+    \end{beamercolorbox}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
