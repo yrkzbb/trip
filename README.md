@@ -1,6 +1,6 @@
-# HelloAgents智能旅行助手
+# Trip 智能旅行助手
 
-基于 FastAPI、HelloAgents、Vue 3 和高德地图能力构建的智能旅行规划应用。用户填写目的地、日期、交通方式、住宿偏好和兴趣标签后，系统会生成包含每日路线、景点、住宿、餐饮、地图标记、预算和地点图片的旅行计划。
+基于 FastAPI、Agent 编排、Vue 3 和高德地图能力构建的智能旅行规划应用。用户填写目的地、日期、交通方式、住宿偏好和兴趣标签后，系统会生成包含每日路线、景点、住宿、餐饮、地图标记、预算和地点图片的旅行计划。
 
 ## 功能特点
 
@@ -16,7 +16,7 @@
 ### 后端
 
 - FastAPI
-- HelloAgents
+- Agent 编排框架
 - OpenAI Python SDK，兼容 OpenAI 风格 API
 - 高德地图 Web 服务 API
 - python-dotenv / pydantic-settings
@@ -244,7 +244,7 @@ curl -s 'http://127.0.0.1:8000/api/poi/photo?name=%E5%A4%96%E6%BB%A9&city=%E4%B8
 
 ## 致谢
 
-- HelloAgents
+- Agent 编排框架
 - FastAPI
 - Vue / Vite
 - 高德地图开放平台

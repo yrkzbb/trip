@@ -127,7 +127,7 @@ async def search_poi(keywords: str, city: str = "北京"):
 @router.get(
     "/photo",
     summary="获取景点图片",
-    description="根据景点名称从Unsplash获取图片"
+    description="根据景点名称获取图片,优先使用高德POI图片,可选使用Unsplash兜底"
 )
 async def get_attraction_photo(name: str, city: str = ""):
     """
