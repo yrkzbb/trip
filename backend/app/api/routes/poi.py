@@ -1,12 +1,50 @@
 """POI相关API路由"""
 
+import requests
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from ...services.amap_service import get_amap_service
 from ...services.unsplash_service import get_unsplash_service
+from ...config import get_settings
 
 router = APIRouter(prefix="/poi", tags=["POI"])
+
+
+def get_amap_photo_url(name: str, city: str = "") -> Optional[str]:
+    """从高德POI搜索结果中提取第一张可用图片。"""
+    settings = get_settings()
+    if not settings.amap_api_key:
+        return None
+
+    params = {
+        "key": settings.amap_api_key,
+        "keywords": name,
+        "extensions": "all",
+        "offset": 5,
+    }
+    if city:
+        params["city"] = city
+
+    response = requests.get(
+        "https://restapi.amap.com/v3/place/text",
+        params=params,
+        timeout=8,
+    )
+    response.raise_for_status()
+    data = response.json()
+
+    if data.get("status") != "1":
+        print(f"⚠️  高德图片查询失败: {data.get('info')} ({data.get('infocode')})")
+        return None
+
+    for poi in data.get("pois", []):
+        for photo in poi.get("photos") or []:
+            url = photo.get("url")
+            if url:
+                return url
+
+    return None
 
 
 class POIDetailResponse(BaseModel):
@@ -91,7 +129,7 @@ async def search_poi(keywords: str, city: str = "北京"):
     summary="获取景点图片",
     description="根据景点名称从Unsplash获取图片"
 )
-async def get_attraction_photo(name: str):
+async def get_attraction_photo(name: str, city: str = ""):
     """
     获取景点图片
 
@@ -102,14 +140,17 @@ async def get_attraction_photo(name: str):
         图片URL
     """
     try:
-        unsplash_service = get_unsplash_service()
-
-        # 搜索景点图片
-        photo_url = unsplash_service.get_photo_url(f"{name} China landmark")
+        photo_url = get_amap_photo_url(name, city)
 
         if not photo_url:
-            # 如果没找到,尝试只用景点名称搜索
-            photo_url = unsplash_service.get_photo_url(name)
+            unsplash_service = get_unsplash_service()
+
+            # 搜索景点图片
+            photo_url = unsplash_service.get_photo_url(f"{name} China landmark")
+
+            if not photo_url:
+                # 如果没找到,尝试只用景点名称搜索
+                photo_url = unsplash_service.get_photo_url(name)
 
         return {
             "success": True,
@@ -126,4 +167,3 @@ async def get_attraction_photo(name: str):
             status_code=500,
             detail=f"获取景点图片失败: {str(e)}"
         )
-

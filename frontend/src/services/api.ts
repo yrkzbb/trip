@@ -5,11 +5,19 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, ''
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 120000, // 2分钟超时
+  timeout: 120000,
   headers: {
     'Content-Type': 'application/json'
   }
 })
+
+function getTripPlanTimeoutMs(travelDays: number): number {
+  const minimumTimeout = 120000
+  const maximumTimeout = 480000
+  const adaptiveTimeout = travelDays * 20000
+
+  return Math.min(Math.max(adaptiveTimeout, minimumTimeout), maximumTimeout)
+}
 
 function normalizeApiError(error: any): string {
   const status = error?.response?.status
@@ -28,8 +36,8 @@ function normalizeApiError(error: any): string {
     return '未配置高德地图服务 Key：请检查 backend/.env 中的 AMAP_API_KEY'
   }
 
-  if (/timeout/i.test(rawMessage)) {
-    return '请求超时，请稍后重试'
+  if (error?.code === 'ECONNABORTED' || /timeout/i.test(rawMessage)) {
+    return '生成时间超过当前等待上限。长天数行程会更慢，请稍后重试或先缩短旅行天数。'
   }
 
   return rawMessage || '生成旅行计划失败，请稍后重试'
@@ -64,7 +72,9 @@ apiClient.interceptors.response.use(
  */
 export async function generateTripPlan(formData: TripFormData): Promise<TripPlanResponse> {
   try {
-    const response = await apiClient.post<TripPlanResponse>('/api/trip/plan', formData)
+    const response = await apiClient.post<TripPlanResponse>('/api/trip/plan', formData, {
+      timeout: getTripPlanTimeoutMs(formData.travel_days)
+    })
     return response.data
   } catch (error: any) {
     console.error('生成旅行计划失败:', error)

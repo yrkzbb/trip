@@ -326,7 +326,11 @@ const loadAttractionPhotos = async () => {
 
   tripPlan.value.days.forEach(day => {
     day.attractions.forEach(attraction => {
-      const promise = fetch(`${apiBaseUrl}/api/poi/photo?name=${encodeURIComponent(attraction.name)}`)
+      const params = new URLSearchParams({
+        name: attraction.name,
+        city: tripPlan.value?.city || ''
+      })
+      const promise = fetch(`${apiBaseUrl}/api/poi/photo?${params.toString()}`)
         .then(res => res.json())
         .then(data => {
           if (data.success && data.data.photo_url) {

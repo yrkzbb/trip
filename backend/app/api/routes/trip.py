@@ -75,12 +75,15 @@ async def health_check():
         return {
             "status": "healthy",
             "service": "trip-planner",
-            "agent_name": agent.agent.name,
-            "tools_count": len(agent.agent.list_tools())
+            "agent_name": agent.planner_agent.name,
+            "tools_count": (
+                len(agent.attraction_agent.list_tools())
+                + len(agent.weather_agent.list_tools())
+                + len(agent.hotel_agent.list_tools())
+            )
         }
     except Exception as e:
         raise HTTPException(
             status_code=503,
             detail=f"服务不可用: {str(e)}"
         )
-

@@ -3,8 +3,12 @@
     <section class="workspace">
       <aside class="mission-panel">
         <div class="brand-line">
-          <span class="brand-mark">HA</span>
-          <span>Trip Studio</span>
+          <span class="brand-mark" aria-hidden="true">
+            <span class="logo-route"></span>
+            <span class="logo-pin"></span>
+            <span class="logo-arrow"></span>
+          </span>
+          <span>Trip</span>
         </div>
         <h1>把旅行想法整理成可执行路线</h1>
         <p class="mission-copy">
@@ -303,14 +307,52 @@ const handleSubmit = async () => {
 }
 
 .brand-mark {
-  display: inline-grid;
+  position: relative;
+  display: inline-block;
   width: 42px;
   height: 42px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: #f2c14e;
-  color: #12312f;
-  font-size: 13px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(255, 252, 244, 0.22);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 68% 30%, #f7d981 0 12%, transparent 13%),
+    linear-gradient(135deg, #0f766e 0%, #12312f 54%, #e85d4f 100%);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.22);
+}
+
+.brand-mark .logo-route {
+  position: absolute;
+  left: 10px;
+  top: 19px;
+  width: 23px;
+  height: 11px;
+  border-top: 2px solid rgba(255, 252, 244, 0.92);
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+
+.brand-mark .logo-pin {
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fffcf4;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
+.brand-mark .logo-arrow {
+  position: absolute;
+  right: 8px;
+  bottom: 9px;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 12px solid #f2c14e;
+  transform: rotate(-22deg);
 }
 
 .mission-panel h1 {

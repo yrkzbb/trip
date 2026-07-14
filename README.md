@@ -1,212 +1,255 @@
-# HelloAgents智能旅行助手 🌍✈️
+# HelloAgents智能旅行助手
 
-基于HelloAgents框架构建的智能旅行规划助手,集成高德地图MCP服务,提供个性化的旅行计划生成。
+基于 FastAPI、HelloAgents、Vue 3 和高德地图能力构建的智能旅行规划应用。用户填写目的地、日期、交通方式、住宿偏好和兴趣标签后，系统会生成包含每日路线、景点、住宿、餐饮、地图标记、预算和地点图片的旅行计划。
 
-## ✨ 功能特点
+## 功能特点
 
-- 🤖 **AI驱动的旅行规划**: 基于HelloAgents框架的SimpleAgent,智能生成详细的多日旅程
-- 🗺️ **高德地图集成**: 通过MCP协议接入高德地图服务,支持景点搜索、路线规划、天气查询
-- 🧠 **智能工具调用**: Agent自动调用高德地图MCP工具,获取实时POI、路线和天气信息
-- 🎨 **现代化前端**: Vue3 + TypeScript + Vite,响应式设计,流畅的用户体验
-- 📱 **完整功能**: 包含住宿、交通、餐饮和景点游览时间推荐
+- AI 旅行规划：调用 OpenAI 兼容 LLM 生成结构化多日行程。
+- 多 Agent 编排：按景点、天气、酒店和最终规划等职责拆分处理流程。
+- 高德地图集成：使用高德 Web 服务 Key 获取天气、POI 和地点图片，使用高德 JS API 在前端展示地图。
+- 地点图片展示：优先从高德 POI 搜索结果中取图片；如果配置了 Unsplash Key，可作为兜底图片源。
+- 前端结果页：支持地图标记、每日路线、预算、天气、编辑行程、导出图片和导出 PDF。
+- 长行程等待：前端会根据旅行天数调整生成请求的等待时间，避免长行程过早超时。
 
-## 🏗️ 技术栈
+## 技术栈
 
 ### 后端
-- **框架**: HelloAgents (基于SimpleAgent)
-- **API**: FastAPI
-- **MCP工具**: amap-mcp-server (高德地图)
-- **LLM**: 支持多种LLM提供商(OpenAI, DeepSeek等)
+
+- FastAPI
+- HelloAgents
+- OpenAI Python SDK，兼容 OpenAI 风格 API
+- 高德地图 Web 服务 API
+- python-dotenv / pydantic-settings
 
 ### 前端
-- **框架**: Vue 3 + TypeScript
-- **构建工具**: Vite
-- **UI组件库**: Ant Design Vue
-- **地图服务**: 高德地图 JavaScript API
-- **HTTP客户端**: Axios
 
-## 📁 项目结构
+- Vue 3
+- TypeScript
+- Vite
+- Ant Design Vue
+- Axios
+- 高德地图 JavaScript API
+- html2canvas / jsPDF
 
-```
-helloagents-trip-planner/
-├── backend/                    # 后端服务
+## 项目结构
+
+```text
+trip-planner/
+├── backend/
 │   ├── app/
-│   │   ├── agents/            # Agent实现
-│   │   │   └── trip_planner_agent.py
-│   │   ├── api/               # FastAPI路由
-│   │   │   ├── main.py
-│   │   │   └── routes/
-│   │   │       ├── trip.py
-│   │   │       └── map.py
-│   │   ├── services/          # 服务层
-│   │   │   ├── amap_service.py
-│   │   │   └── llm_service.py
-│   │   ├── models/            # 数据模型
-│   │   │   └── schemas.py
-│   │   └── config.py          # 配置管理
+│   │   ├── agents/              # 多 Agent 行程规划
+│   │   ├── api/                 # FastAPI 应用与路由
+│   │   ├── models/              # Pydantic 数据模型
+│   │   ├── services/            # LLM、高德、Unsplash 服务封装
+│   │   └── config.py            # 环境变量配置
 │   ├── requirements.txt
-│   ├── .env.example
-│   └── .gitignore
-├── frontend/                   # 前端应用
+│   └── .env.example
+├── frontend/
 │   ├── src/
-│   │   ├── components/        # Vue组件
-│   │   ├── services/          # API服务
-│   │   ├── types/             # TypeScript类型
-│   │   └── views/             # 页面视图
+│   │   ├── services/            # Axios API 客户端
+│   │   ├── types/               # TypeScript 类型
+│   │   └── views/               # 页面
 │   ├── package.json
-│   └── vite.config.ts
+│   ├── vite.config.ts
+│   └── .env.example
+├── docs/
 └── README.md
 ```
 
-## 🚀 快速开始
+## 环境变量
 
-### 前提条件
+### 后端 `backend/.env`
 
-- Python 3.10+
-- Node.js 16+
-- 高德地图API密钥 (Web服务API和Web端(JS API))
-- LLM API密钥 (OpenAI/DeepSeek等)
+从示例文件复制：
 
-### 后端安装
-
-1. 进入后端目录
 ```bash
-cd backend
+cd /Users/yrk/Documents/trip-planner/backend
+cp .env.example .env
 ```
 
-2. 创建虚拟环境
-```bash
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+需要配置：
+
+```env
+LLM_MODEL_ID=gpt-4.1-mini
+LLM_API_KEY=your_llm_api_key
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_TIMEOUT=60
+
+HOST=0.0.0.0
+PORT=8000
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173
+LOG_LEVEL=INFO
+
+AMAP_API_KEY=your_amap_web_service_key
+
+UNSPLASH_ACCESS_KEY=""
+UNSPLASH_SECRET_KEY=""
 ```
 
-3. 安装依赖
+说明：
+
+- `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL_ID` 用于调用 OpenAI 兼容模型服务，例如 OpenAI、DeepSeek 或代理服务。
+- `AMAP_API_KEY` 是高德开放平台的 Web 服务 Key，用于 POI、天气和地点图片查询。
+- `UNSPLASH_ACCESS_KEY` 是可选项。当前项目已优先使用高德 POI 图片，没有 Unsplash 也能显示一部分地点图片。
+
+### 前端 `frontend/.env`
+
+从示例文件复制：
+
 ```bash
+cd /Users/yrk/Documents/trip-planner/frontend
+cp .env.example .env
+```
+
+需要配置：
+
+```env
+VITE_API_BASE_URL=
+VITE_AMAP_WEB_JS_KEY=your_amap_web_js_key
+```
+
+说明：
+
+- 开发环境建议让 `VITE_API_BASE_URL` 留空，由 Vite 代理把 `/api` 转发到后端。
+- `VITE_AMAP_WEB_JS_KEY` 是高德 Web 端 JS API Key，用于结果页地图展示。
+- `VITE_AMAP_WEB_KEY` 目前不是前端运行必需项。
+
+## 安装与启动
+
+建议开两个终端：一个跑后端，一个跑前端。
+
+### 1. 安装后端依赖
+
+```bash
+cd /Users/yrk/Documents/trip-planner/backend
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-4. 配置环境变量
+如果已经创建过 `.venv`，以后只需要：
+
 ```bash
-cp .env.example .env
-# 编辑.env文件,填入你的API密钥
+cd /Users/yrk/Documents/trip-planner/backend
+source .venv/bin/activate
 ```
 
-5. 启动后端服务
+### 2. 启动后端
+
 ```bash
-uvicorn app.api.main:app --reload --host 0.0.0.0 --port 8000
+cd /Users/yrk/Documents/trip-planner/backend
+source .venv/bin/activate
+uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 前端安装
+不进入虚拟环境也可以直接运行：
 
-1. 进入前端目录
 ```bash
-cd frontend
+cd /Users/yrk/Documents/trip-planner/backend
+.venv/bin/uvicorn app.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-2. 安装依赖
+后端启动后可访问：
+
+- `http://127.0.0.1:8000/health`
+- `http://127.0.0.1:8000/docs`
+
+### 3. 安装前端依赖
+
 ```bash
+cd /Users/yrk/Documents/trip-planner/frontend
 npm install
 ```
 
-3. 配置环境变量
+### 4. 启动前端
+
 ```bash
-# 创建.env文件, 填入高德地图Web API Key 和 Web端JS API Key
-cp .env.example .env
+cd /Users/yrk/Documents/trip-planner/frontend
+npm run dev -- --host 127.0.0.1
 ```
 
-4. 启动开发服务器
+打开：
+
+```text
+http://127.0.0.1:5173/
+```
+
+## 常用验证命令
+
+检查后端：
+
 ```bash
-npm run dev
+curl -s http://127.0.0.1:8000/health
 ```
 
-5. 打开浏览器访问 `http://localhost:5173`
+检查 Agent 健康状态：
 
-## 📝 使用指南
-
-1. 在首页填写旅行信息:
-   - 目的地城市
-   - 旅行日期和天数
-   - 交通方式偏好
-   - 住宿偏好
-   - 旅行风格标签
-
-2. 点击"生成旅行计划"按钮
-
-3. 系统将:
-   - 调用HelloAgents Agent生成初步计划
-   - Agent自动调用高德地图MCP工具搜索景点
-   - Agent获取天气信息和路线规划
-   - 整合所有信息生成完整行程
-
-4. 查看结果:
-   - 每日详细行程
-   - 景点信息与地图标记
-   - 交通路线规划
-   - 天气预报
-   - 餐饮推荐
-
-## 🔧 核心实现
-
-### HelloAgents Agent集成
-
-```python
-from hello_agents import SimpleAgent, HelloAgentsLLM
-from hello_agents.tools import MCPTool
-
-# 创建高德地图MCP工具
-amap_tool = MCPTool(
-    name="amap",
-    server_command=["uvx", "amap-mcp-server"],
-    env={"AMAP_MAPS_API_KEY": "your_api_key"},
-    auto_expand=True
-)
-
-# 创建旅行规划Agent
-agent = SimpleAgent(
-    name="旅行规划助手",
-    llm=HelloAgentsLLM(),
-    system_prompt="你是一个专业的旅行规划助手..."
-)
-
-# 添加工具
-agent.add_tool(amap_tool)
+```bash
+curl -s http://127.0.0.1:8000/api/trip/health
 ```
 
-### MCP工具调用
+检查高德地点图片接口：
 
-Agent可以自动调用以下高德地图MCP工具:
-- `maps_text_search`: 搜索景点POI
-- `maps_weather`: 查询天气
-- `maps_direction_walking_by_address`: 步行路线规划
-- `maps_direction_driving_by_address`: 驾车路线规划
-- `maps_direction_transit_integrated_by_address`: 公共交通路线规划
+```bash
+curl -s 'http://127.0.0.1:8000/api/poi/photo?name=%E5%A4%96%E6%BB%A9&city=%E4%B8%8A%E6%B5%B7'
+```
 
-## 📄 API文档
+构建前端：
 
-启动后端服务后,访问 `http://localhost:8000/docs` 查看完整的API文档。
+```bash
+cd /Users/yrk/Documents/trip-planner/frontend
+npm run build
+```
 
-主要端点:
-- `POST /api/trip/plan` - 生成旅行计划
-- `GET /api/map/poi` - 搜索POI
-- `GET /api/map/weather` - 查询天气
-- `POST /api/map/route` - 规划路线
+## 主要 API
 
-## 🤝 贡献指南
+- `POST /api/trip/plan`：生成旅行计划。
+- `GET /api/trip/health`：检查多 Agent 规划服务。
+- `GET /api/poi/photo?name=外滩&city=上海`：获取地点图片。
+- `GET /api/map/weather?city=北京`：查询天气。
+- `GET /api/map/poi?keywords=故宫&city=北京`：搜索 POI。
+- `POST /api/map/route`：规划路线。
 
-欢迎提交Pull Request或Issue!
+## 当前实现说明
 
-## 📜 开源协议
+- 行程生成会先尝试通过 Agent 获取景点、天气和酒店上下文，再调用 LLM 生成结构化 JSON。
+- 如果 LLM 规划阶段失败，后端会返回备用计划，保证前端仍有可展示内容。
+- 部分高德 MCP 工具在当前运行环境中可能出现异步调用兼容问题，因此直接 POI 图片查询使用高德 Web 服务 HTTP API 兜底。
+- 地点图片不是 100% 保证可用。高德 POI 没有图片、名称不精确或地点过于泛化时，前端会显示占位图。
+- 长天数行程生成会更慢。前端会按旅行天数增加等待时间，但建议演示时先使用 1 到 5 天的行程。
+
+## 常见问题
+
+### 页面提示请求超时
+
+长行程可能需要两分钟以上。当前前端会按天数增加超时时间；如果仍超时，可以先减少旅行天数或稍后重试。
+
+### 地图加载失败
+
+检查 `frontend/.env` 中的 `VITE_AMAP_WEB_JS_KEY`，以及高德控制台中该 Key 的服务平台、域名白名单和配额。
+
+### 没有地点图片
+
+先确认后端有 `AMAP_API_KEY`，再访问：
+
+```bash
+curl -s 'http://127.0.0.1:8000/api/poi/photo?name=%E5%A4%96%E6%BB%A9&city=%E4%B8%8A%E6%B5%B7'
+```
+
+如果返回 `photo_url:null`，说明高德没有为该 POI 返回图片。可以配置 Unsplash Key 作为额外兜底。
+
+### LLM 配置无效
+
+检查 `backend/.env` 中的 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL_ID`。如果使用代理服务，确认它支持 OpenAI Chat Completions 接口。
+
+## 致谢
+
+- HelloAgents
+- FastAPI
+- Vue / Vite
+- 高德地图开放平台
+- Unsplash
+
+## 许可
 
 CC BY-NC-SA 4.0
-
-## 🙏 致谢
-
-- [HelloAgents](https://github.com/datawhalechina/Hello-Agents) - 智能体教程
-- [HelloAgents框架](https://github.com/jjyaoao/HelloAgents) - 智能体框架
-- [高德地图开放平台](https://lbs.amap.com/) - 地图服务
-- [amap-mcp-server](https://github.com/sugarforever/amap-mcp-server) - 高德地图MCP服务器
-
----
-
-**HelloAgents智能旅行助手** - 让旅行计划变得简单而智能 🌈
-
